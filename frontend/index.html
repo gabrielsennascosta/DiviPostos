@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiviPostos</title>
+</head>
+
+<body>
+    <header>
+        <h1>DiviPostos</h1>
+        <p>Veja qual posto tem o melhor preço.</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Postos perto de você</h2>
+            <article>
+                <h3>Posto A</h3>
+                <p>Endereço: Rua Antônio Olímpio de Moraes, 123, Centro</p>
+                <p>Distância: 1,5 km</p>
+                <ul>
+                    <li>Preço da gasolina: <strong>R$ 5,00</strong></li>
+                    <li>Preço do álcool: <strong>R$ 3,50</strong></li>
+                    <li>Preço do diesel: <strong>R$ 4,20</strong></li>
+                </ul>
+                <p><small>atualizado há 2 horas</small></p>
+            </article>
+
+            <article>
+                <h3>Posto B</h3>
+                <p>Endereço: Rua Bahia, 300, Centro</p>
+                <p>Distância: 2,1 km</p>
+                <ul>
+                    <li>Preço da gasolina: <strong>R$ 5,10</strong></li>
+                    <li>Preço do álcool: <strong>R$ 3,20</strong></li>
+                    <li>Preço do diesel: <strong>R$ 4,10</strong></li>
+                </ul>
+                <p><small>atualizado há 4 horas</small></p>
+            </article>
+
+            <article>
+                <h3>Posto C</h3>
+                <p>Endereço: Rua Ceará, 210, Centro</p>
+                <p>Distância: 1,2 km</p>
+                <ul>
+                    <li>Preço da gasolina: <strong>R$ 4,95</strong></li>
+                    <li>Preço do álcool: <strong>R$ 3,60</strong></li>
+                    <li>Preço do diesel: <strong>R$ 4,00</strong></li>
+                </ul>
+                <p><small>atualizado há 3 horas</small></p>
+            </article>
+        </section>
+
+        <section>
+            <h2>Atualizar preço</h2>
+            <form>
+                <label for="campo_posto">Posto</label>
+                <select id="campo_posto" name="posto_atualizado">
+                    <option value="posto_a">Posto A</option>
+                    <option value="posto_b">Posto B</option>
+                    <option value="posto_c">Posto C</option>
+                </select>
+
+                <label for="campo_combustivel">Combustível</label>
+                <select id="campo_combustivel" name="combustivel_atualizado">
+                    <option value="gasolina">Gasolina</option>
+                    <option value="alcool">Álcool</option>
+                    <option value="diesel">Diesel</option>
+                </select>
+
+                <label for="campo_preco">Preço (R$)</label>
+                <input type="number" min="3.00" max="10" step="0.01" required id="campo_preco" name="preco_atualizado">
+                <button type="submit">Atualizar</button>
+            </form>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>Preços informados pelos usuários.</p>
+    </footer>
+</body>
+
+</html>
