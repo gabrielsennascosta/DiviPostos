@@ -86,9 +86,8 @@ main {
     font-size: 1.2rem;
 }
 
-.precoDesconhecido {
+.preco-desconhecido {
     color: var(--cor-texto-secundario);
-
     font-size: 1.2rem;
 }
 

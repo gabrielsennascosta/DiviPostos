@@ -48,6 +48,12 @@ console.log("Preço médio: ");
 console.log(precoMedio(postosPrecos));
 
 /*  BLOCO 2 dia-2 */
+const ROTULOS = {
+    gasolina: "Preço da gasolina: ",
+    alcool: "Preço do álcool: ",
+    diesel: "Preço do diesel: "
+};
+
 const postos = [
     {
         id: 1,
@@ -118,10 +124,7 @@ function tempoDesde(dataISO) {
     }
 }
 
-function criarCardsPostos(posto) {
-    const combustiveis = ["gasolina", "álcool", "diesel"];
-    const objtipos = ["gasolina", "alcool", "diesel"];
-
+function criarCardPosto(posto) {
     const card = document.createElement("article");
     card.classList.add("card");
 
@@ -135,40 +138,34 @@ function criarCardsPostos(posto) {
 
     const distPosto = document.createElement("p");
     distPosto.textContent = `Distância: ${posto.distanciaKm.toLocaleString("pt-BR")} km`;
-    card.append(distPosto)
+    card.append(distPosto);
 
     const ul = document.createElement("ul");
-    for (let i = 1; i <= 3; i++) {
+    for (const [tipo, rotulo] of Object.entries(ROTULOS)) {
         const tipoComb = document.createElement("li");
         tipoComb.classList.add("tipo_comb");
-        if (i === 1) {
-            tipoComb.textContent = "Preço da gasolina: "
+        tipoComb.textContent = rotulo;
+
+        const preco = posto.precos[tipo];
+        const spanPreco = document.createElement("span");
+        if (preco !== null) {
+            spanPreco.classList.add("preco");
         }
         else {
-            tipoComb.textContent = `Preço do ${combustiveis[i - 1]}: `;
+            spanPreco.classList.add("preco-desconhecido");
         }
-        const precoC = document.createElement("span")
-        if (posto.precos[objtipos[i - 1]] !== null) {
-            precoC.classList.add("preco");
-        }
-        else {
-            precoC.classList.add("precoDesconhecido");
-        }
-        precoC.textContent = formatarPreco(posto.precos[objtipos[i - 1]]);
-        tipoComb.append(precoC);
+        spanPreco.textContent = formatarPreco(preco);
+        tipoComb.append(spanPreco);
         ul.append(tipoComb);
     }
     card.append(ul);
 
     const ultimaLinha = document.createElement("p");
-    const ultAtual = document.createElement("small");
-    ultAtual.textContent = `atualizado ${tempoDesde(posto.atualizadoEm)}`;
-    ultimaLinha.append(ultAtual);
+    const textoAtualizado = document.createElement("small");
+    textoAtualizado.textContent = `atualizado ${tempoDesde(posto.atualizadoEm)}`;
+    ultimaLinha.append(textoAtualizado);
     card.append(ultimaLinha);
-
-
     return card;
-
 }
 
 function renderizarPostos(lista) {
@@ -176,13 +173,21 @@ function renderizarPostos(lista) {
     listaPostos.replaceChildren();
 
     for (const posto of lista) {
-        listaPostos.append(criarCardsPostos(posto));
+        listaPostos.append(criarCardPosto(posto));
     }
 }
 
-
-
-
+function renderizarSelectPostos(lista) {
+    const selecao = document.querySelector("#campo_posto");
+    selecao.replaceChildren();
+    for (const posto of lista) {
+        const opcaoPosto = document.createElement("option");
+        opcaoPosto.textContent = posto.nome;
+        opcaoPosto.value = posto.id;
+        selecao.append(opcaoPosto);
+    }
+}
 
 /*Execução de funções*/
 renderizarPostos(postos);
+renderizarSelectPostos(postos);
