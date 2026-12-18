@@ -53,6 +53,11 @@ const ROTULOS = {
     alcool: "Preço do álcool: ",
     diesel: "Preço do diesel: "
 };
+const SELOS = {
+    gasolina: "Gasolina mais barata",
+    alcool: "Álcool mais barato",
+    diesel: "Diesel mais barato"
+};
 
 const postos = [
     {
@@ -60,7 +65,7 @@ const postos = [
         nome: "Posto A",
         endereco: "Rua Antônio Olímpio de Moraes, 123, Centro",
         distanciaKm: 1.5,
-        precos: { gasolina: 5.00, alcool: 3.50, diesel: 4.20 },
+        precos: { gasolina: 4.70, alcool: 3.50, diesel: 4.20 },
         atualizadoEm: "2026-12-18T09:30:00"
     },
     {
@@ -124,9 +129,14 @@ function tempoDesde(dataISO) {
     }
 }
 
-function criarCardPosto(posto) {
+function criarCardPosto(posto, postoMaisBarato, combustivelEscolhido) {
+
     const card = document.createElement("article");
     card.classList.add("card");
+    if (posto === postoMaisBarato) {
+        card.classList.add("mais-barato");
+        card.dataset.selo = SELOS[combustivelEscolhido];
+    }
 
     const nomePosto = document.createElement("h3");
     nomePosto.textContent = posto.nome;
@@ -168,12 +178,13 @@ function criarCardPosto(posto) {
     return card;
 }
 
-function renderizarPostos(lista) {
+function renderizarPostos(lista, combustivelEscolhido) {
+    const postoMaisBarato = encontrarMaisBarato(lista, combustivelEscolhido); /*MUDAR PARA O COMBUSTIVEL DA ESCOLHA DO USUÁIO*/
     const listaPostos = document.querySelector("#lista-postos"); /*listaPostos é o container que contém os cards*/
     listaPostos.replaceChildren();
 
     for (const posto of lista) {
-        listaPostos.append(criarCardPosto(posto));
+        listaPostos.append(criarCardPosto(posto, postoMaisBarato, combustivelEscolhido));
     }
 }
 
@@ -188,6 +199,28 @@ function renderizarSelectPostos(lista) {
     }
 }
 
+/*Convenções:
+encontrarMaisBarato(lista, combustivel)
+Retorna: o objeto posto vencedor (da lista recebida), ou null se não houver nenhum
+- preços null: preços null não entram na lógica de seleção do melhor posto
+- empate de preço: retorna o objeto posto mais próximo do usuário
+- empate de preço e distância: retorna o posto que vier primeiro da ordenação da lista filtrada
+- lista vazia ou sem nenhum preço para o combustível: retorna null
+*/
+function encontrarMaisBarato(lista, combustivel) {
+
+    const listaFiltrada = lista.filter(posto => posto.precos[combustivel] !== null && Number.isFinite(posto.precos[combustivel]));
+    if (listaFiltrada.length === 0) { return null; }
+    // Ordenação da lista quanto ao preço
+    listaFiltrada.sort((a, b) => a.precos[combustivel] - b.precos[combustivel]);
+    const menorPreco = listaFiltrada[0].precos[combustivel];
+
+    const listaFinalistas = listaFiltrada.filter(posto => posto.precos[combustivel] === menorPreco);
+    listaFinalistas.sort((a, b) => a.distanciaKm - b.distanciaKm);
+    return listaFinalistas[0];
+
+}
+
 /*Execução de funções*/
-renderizarPostos(postos);
+renderizarPostos(postos, "gasolina");
 renderizarSelectPostos(postos);
