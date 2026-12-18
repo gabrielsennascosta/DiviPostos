@@ -1,0 +1,131 @@
+:root {
+    --cor-fundo: #FAFAF9;
+    --cor-card: #FFFFFF;
+    --cor-header: #B91C1C;
+    --cor-botao: #1F2937;
+    --cor-botao-hover: #374151;
+    --cor-preco: #15803D;
+    --cor-texto-principal: #1F2937;
+    --cor-texto-secundario: #6B7280;
+}
+
+/* 1. box-sizing em tudo */
+* {
+    box-sizing: border-box;
+}
+
+/* 2 e 3. margem zero, fonte do sistema e cor de fundo */
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background-color: var(--cor-fundo);
+}
+
+header {
+    background-color: var(--cor-header);
+    color: white;
+    padding: 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--cor-botao);
+}
+
+main {
+    max-width: 450px;
+    /*Largura de uma tela de celular*/
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.card {
+    background: var(--cor-card);
+    color: var(--cor-texto-principal);
+    border: 0.5px solid var(--cor-texto-secundario);
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+
+}
+
+.card h3,
+.card p {
+    margin: 0.25px;
+}
+
+.mais-barato {
+    border: 3px solid var(--cor-preco);
+
+}
+
+.card.mais-barato::before {
+    content: "Gasolina mais barata";
+    display: block;
+    background-color: var(--cor-preco);
+    background-image: radial-gradient(circle, #1cac51, var(--cor-preco));
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    text-align: center;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 0.5rem;
+}
+
+.tipo_comb {
+    display: flex;
+    justify-content: space-between;
+    color: var(--cor-texto-principal);
+}
+
+.card ul {
+    list-style: none;
+    padding: 0;
+}
+
+.preco {
+    color: var(--cor-preco);
+    font-size: 1.2rem;
+}
+
+.card small {
+    color: var(--cor-texto-secundario);
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+select,
+input,
+button {
+    min-height: 44px;
+    font-size: 1rem;
+    padding: 0.5rem;
+}
+
+button {
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    background-color: var(--cor-botao);
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--cor-botao-hover);
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+
+}
+
+footer {
+    border-top: 0.5px solid var(--cor-texto-secundario);
+    background-color: var(--cor-card);
+    margin-top: 3rem;
+    margin-bottom: 0;
+    text-align: center;
+    padding: 1rem;
+    color: var(--cor-texto-secundario);
+}
