@@ -48,7 +48,7 @@ main {
 
 .card h3,
 .card p {
-    margin: 0.25px;
+    margin: 0.25rem 0;
 }
 
 .mais-barato {
@@ -82,6 +82,13 @@ main {
 
 .preco {
     color: var(--cor-preco);
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.precoDesconhecido {
+    color: var(--cor-texto-secundario);
+
     font-size: 1.2rem;
 }
 
