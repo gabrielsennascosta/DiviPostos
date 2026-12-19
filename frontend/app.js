@@ -49,9 +49,6 @@ async function carregaPostos() {
         renderizarPostos(postos, combustivelSelecionado);
         renderizarSelectPostos(postos);
         textoProcurando.remove()
-        const textoInicial = document.createElement("h2");
-        textoInicial.textContent = "Postos perto de você";
-        postosPerto.append(textoInicial);
 
     }
     catch (erro) {
