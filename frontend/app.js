@@ -7,7 +7,8 @@ const FRASES = {
 };
 let combustivelSelecionado = "gasolina";
 
-const postos = [
+let postos = [];
+/*const postos = [
     {
         id: 1,
         nome: "Posto A",
@@ -32,7 +33,35 @@ const postos = [
         precos: { gasolina: 4.95, alcool: 3.60, diesel: 4.00 },
         atualizadoEm: "2026-12-18T08:30:00"
     }
-];
+];*/
+
+async function carregaPostos() {
+    const postosPerto = document.querySelector("#postos-perto");
+    try {
+        const textoProcurando = document.createElement("p");
+        textoProcurando.textContent = "Carregando postos...";
+        postosPerto.append(textoProcurando);
+        const resposta = await fetch("postos.json");
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP ${resposta.status}`);
+        }
+        postos = await resposta.json();
+        renderizarPostos(postos, combustivelSelecionado);
+        renderizarSelectPostos(postos);
+        textoProcurando.remove()
+        const textoInicial = document.createElement("h2");
+        textoInicial.textContent = "Postos perto de você";
+        postosPerto.append(textoInicial);
+
+    }
+    catch (erro) {
+        console.error(erro);
+        postosPerto.replaceChildren();
+        const textoProcurando = document.createElement("p");
+        textoProcurando.textContent = "Não foi possível carregar os postos. Tente recarregar a página.";
+        postosPerto.append(textoProcurando);
+    }
+}
 
 function formatarPreco(valor) {
     if (valor === null) {
@@ -238,7 +267,4 @@ function mensagemAtualizado(posto, dadosAtualizados) {
 }
 
 
-
-/*Execução de funções*/
-renderizarPostos(postos, combustivelSelecionado);
-renderizarSelectPostos(postos);
+carregaPostos();

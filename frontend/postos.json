@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "nome": "Posto A",
+        "endereco": "Rua Antônio Olímpio de Moraes, 123, Centro",
+        "distanciaKm": 1.5,
+        "precos": {
+            "gasolina": 4.7,
+            "alcool": 3.5,
+            "diesel": 4.2
+        },
+        "atualizadoEm": "2026-12-18T09:30:00"
+    },
+    {
+        "id": 2,
+        "nome": "Posto B",
+        "endereco": "Rua Bahia, 300, Centro",
+        "distanciaKm": 2.1,
+        "precos": {
+            "gasolina": 5.1,
+            "alcool": 3.2,
+            "diesel": null
+        },
+        "atualizadoEm": "2026-12-18T07:30:00"
+    },
+    {
+        "id": 3,
+        "nome": "Posto C",
+        "endereco": "Rua Ceará, 210, Centro",
+        "distanciaKm": 1.2,
+        "precos": {
+            "gasolina": 4.95,
+            "alcool": 3.6,
+            "diesel": 4
+        },
+        "atualizadoEm": "2026-12-18T08:30:00"
+    }
+]
