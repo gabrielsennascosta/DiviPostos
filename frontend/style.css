@@ -73,6 +73,15 @@ main {
 
 }
 
+.comparar {
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    margin-top: 1rem;
+}
+
 .card.mais-barato::before {
     content: attr(data-selo);
     display: block;
@@ -124,6 +133,10 @@ button {
     min-height: 44px;
     font-size: 1rem;
     padding: 0.5rem;
+    border-radius: 0.5rem;
+    border: 0.5px solid var(--cor-texto-secundario);
+    background: var(--cor-card);
+    color: var(--cor-texto-principal);
 }
 
 button {

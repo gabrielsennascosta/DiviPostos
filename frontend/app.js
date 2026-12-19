@@ -173,7 +173,15 @@ function encontrarMaisBarato(lista, combustivel) {
 
 }
 
-/*Lógica do botão de atualizar*/
+/*Lógica da seleção do combustível para comparação*/
+const combustivelComparar = document.querySelector("#campo-combustivel-comparar");
+combustivelComparar.addEventListener("change", (evento) => {
+    evento.preventDefault();
+    combustivelSelecionado = combustivelComparar.value;
+    renderizarPostos(postos);
+})
+
+/*Lógica do formulario*/
 function lerFormulario() {
     /* lê o posto, o combustível e o preço
         converte o que precisa ser número
@@ -199,7 +207,7 @@ formAtualizar.addEventListener("submit", (evento) => {
 
     posto.precos[dadosAtualizados.combustivel] = dadosAtualizados.preco;
     posto.atualizadoEm = new Date().toISOString();
-    renderizarPostos(postos, combustivelSelecionado);
+    renderizarPostos(postos);
     formAtualizar.reset();
     mensagemAtualizado(posto, dadosAtualizados);
 
