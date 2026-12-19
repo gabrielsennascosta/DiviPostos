@@ -56,6 +56,23 @@ main {
 
 }
 
+@keyframes sumir {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+.msg-atualizado {
+    text-align: center;
+    color: var(--cor-texto-secundario);
+    animation: sumir 2.5s 2.5s forwards;
+
+}
+
 .card.mais-barato::before {
     content: attr(data-selo);
     display: block;

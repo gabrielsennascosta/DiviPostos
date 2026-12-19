@@ -1,63 +1,11 @@
-/*  BLOCO 1 dia-2 */
-
-const precos = [5.19, 4.99, 5.35, 5.09];
-const postosPrecos = [{ nome: "postoA", preco: 5.19 }, { nome: "postoB", preco: 4.99 }, { nome: "postoC", preco: 5.35 }];
-
-function min(p) {
-    let minimo = p[0];
-    for (const preco of p) {
-        if (preco < minimo) {
-            minimo = preco;
-        }
-    }
-    return minimo;
-}
-
-function minMath(p) {
-    let minimo = Math.min(...p);
-    return minimo;
-}
-
-function precosAbaixoDe(n, p) {
-    let precosAbaixo = p.filter((x) => x < n);
-    return precosAbaixo;
-}
-
-function precosFormatados(p) {
-    let pFormatado = p.map(valor => valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
-    return pFormatado;
-}
-
-function ordenaPostosPreco(postP) {
-    postP.sort((a, b) => a.preco - b.preco);
-    return postP;
-}
-
-function precoMedio(postP) {
-    const media = postP.reduce((soma, posto) => soma + posto.preco, 0) / postP.length;
-    return media;
-}
-
-console.log(min(precos));
-console.log(minMath(precos));
-console.log(precosAbaixoDe(5.10, precos));
-console.log(precosFormatados(precos));
-ordenaPostosPreco(postosPrecos);
-console.log("postosPrecos ordenado:", postosPrecos);
-console.log("Preço médio: ");
-console.log(precoMedio(postosPrecos));
 
 /*  BLOCO 2 dia-2 */
-const ROTULOS = {
-    gasolina: "Preço da gasolina: ",
-    alcool: "Preço do álcool: ",
-    diesel: "Preço do diesel: "
+const FRASES = {
+    gasolina: { rotulo: "Preço da gasolina: ", selo: "Gasolina mais barata", msgatual: "Preço da gasolina" },
+    alcool: { rotulo: "Preço do álcool: ", selo: "Álcool mais barato", msgatual: "Preço do álcool" },
+    diesel: { rotulo: "Preço do diesel: ", selo: "Diesel mais barato", msgatual: "Preço do diesel" }
 };
-const SELOS = {
-    gasolina: "Gasolina mais barata",
-    alcool: "Álcool mais barato",
-    diesel: "Diesel mais barato"
-};
+let combustivelSelecionado = "gasolina";
 
 const postos = [
     {
@@ -129,13 +77,13 @@ function tempoDesde(dataISO) {
     }
 }
 
-function criarCardPosto(posto, postoMaisBarato, combustivelEscolhido) {
+function criarCardPosto(posto, postoMaisBarato) {
 
     const card = document.createElement("article");
     card.classList.add("card");
     if (posto === postoMaisBarato) {
         card.classList.add("mais-barato");
-        card.dataset.selo = SELOS[combustivelEscolhido];
+        card.dataset.selo = FRASES[combustivelSelecionado].selo;
     }
 
     const nomePosto = document.createElement("h3");
@@ -151,10 +99,10 @@ function criarCardPosto(posto, postoMaisBarato, combustivelEscolhido) {
     card.append(distPosto);
 
     const ul = document.createElement("ul");
-    for (const [tipo, rotulo] of Object.entries(ROTULOS)) {
+    for (const [tipo, frases] of Object.entries(FRASES)) {
         const tipoComb = document.createElement("li");
         tipoComb.classList.add("tipo_comb");
-        tipoComb.textContent = rotulo;
+        tipoComb.textContent = frases.rotulo;
 
         const preco = posto.precos[tipo];
         const spanPreco = document.createElement("span");
@@ -178,19 +126,23 @@ function criarCardPosto(posto, postoMaisBarato, combustivelEscolhido) {
     return card;
 }
 
-function renderizarPostos(lista, combustivelEscolhido) {
-    const postoMaisBarato = encontrarMaisBarato(lista, combustivelEscolhido); /*MUDAR PARA O COMBUSTIVEL DA ESCOLHA DO USUÁIO*/
+function renderizarPostos(lista) {
+    const postoMaisBarato = encontrarMaisBarato(lista, combustivelSelecionado); /*MUDAR PARA O COMBUSTIVEL DA ESCOLHA DO USUÁIO*/
     const listaPostos = document.querySelector("#lista-postos"); /*listaPostos é o container que contém os cards*/
     listaPostos.replaceChildren();
 
     for (const posto of lista) {
-        listaPostos.append(criarCardPosto(posto, postoMaisBarato, combustivelEscolhido));
+        listaPostos.append(criarCardPosto(posto, postoMaisBarato));
     }
 }
 
 function renderizarSelectPostos(lista) {
     const selecao = document.querySelector("#campo_posto");
     selecao.replaceChildren();
+    const selecionar = document.createElement("option");
+    selecionar.textContent = "Selecione...";
+    selecionar.value = "";
+    selecao.append(selecionar);
     for (const posto of lista) {
         const opcaoPosto = document.createElement("option");
         opcaoPosto.textContent = posto.nome;
@@ -221,6 +173,50 @@ function encontrarMaisBarato(lista, combustivel) {
 
 }
 
+/*Lógica do botão de atualizar*/
+function lerFormulario() {
+    /* lê o posto, o combustível e o preço
+        converte o que precisa ser número
+        retorna { id, combustivel, preco }*/
+
+    const idPostoAtualizado = Number(document.querySelector("#campo_posto").value);
+    const tipoCombustivelAtualizado = document.querySelector("#campo_combustivel").value;
+    const precoCombustivelAtualizado = Number(document.querySelector("#campo_preco").value);
+
+    return { id: idPostoAtualizado, combustivel: tipoCombustivelAtualizado, preco: precoCombustivelAtualizado };
+}
+
+const formAtualizar = document.querySelector("#form-atualizar");
+formAtualizar.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const dadosAtualizados = lerFormulario();
+    const posto = postos.find(p => p.id === dadosAtualizados.id);
+
+    if (posto === undefined) {
+        console.error("Posto não encontrado");
+        return;
+    }
+
+    posto.precos[dadosAtualizados.combustivel] = dadosAtualizados.preco;
+    posto.atualizadoEm = new Date().toISOString();
+    renderizarPostos(postos, combustivelSelecionado);
+    formAtualizar.reset();
+    mensagemAtualizado(posto, dadosAtualizados);
+
+});
+
+function mensagemAtualizado(posto, dadosAtualizados) {
+    document.querySelector(".msg-atualizado")?.remove();
+    const msg = document.createElement("p");
+    msg.classList.add("msg-atualizado");
+    const rotulo = FRASES[dadosAtualizados.combustivel].msgatual;
+    msg.textContent = `${rotulo} do ${posto.nome} atualizado para ${formatarPreco(posto.precos[dadosAtualizados.combustivel])}`;
+    formAtualizar.append(msg);
+    setTimeout(() => msg.textContent = "", 5000);
+}
+
+
+
 /*Execução de funções*/
-renderizarPostos(postos, "gasolina");
+renderizarPostos(postos);
 renderizarSelectPostos(postos);

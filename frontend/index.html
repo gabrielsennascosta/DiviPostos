@@ -24,14 +24,15 @@
 
         <section>
             <h2>Atualizar preço</h2>
-            <form>
+            <form id="form-atualizar">
                 <label for="campo_posto">Posto</label>
-                <select id="campo_posto" name="posto_atualizado">
+                <select required id="campo_posto" name="posto_atualizado">
 
                 </select>
 
                 <label for="campo_combustivel">Combustível</label>
-                <select id="campo_combustivel" name="combustivel_atualizado">
+                <select required id="campo_combustivel" name="combustivel_atualizado">
+                    <option value="">Selecione...</option>
                     <option value="gasolina">Gasolina</option>
                     <option value="alcool">Álcool</option>
                     <option value="diesel">Diesel</option>
