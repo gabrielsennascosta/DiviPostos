@@ -77,13 +77,13 @@ function tempoDesde(dataISO) {
     }
 }
 
-function criarCardPosto(posto, postoMaisBarato) {
+function criarCardPosto(posto, postoMaisBarato, combustivel) {
 
     const card = document.createElement("article");
     card.classList.add("card");
     if (posto === postoMaisBarato) {
         card.classList.add("mais-barato");
-        card.dataset.selo = FRASES[combustivelSelecionado].selo;
+        card.dataset.selo = FRASES[combustivel].selo;
     }
 
     const nomePosto = document.createElement("h3");
@@ -126,13 +126,14 @@ function criarCardPosto(posto, postoMaisBarato) {
     return card;
 }
 
-function renderizarPostos(lista) {
-    const postoMaisBarato = encontrarMaisBarato(lista, combustivelSelecionado); /*MUDAR PARA O COMBUSTIVEL DA ESCOLHA DO USUÁIO*/
+function renderizarPostos(lista, combustivel) {
+    const postoMaisBarato = encontrarMaisBarato(lista, combustivel);
     const listaPostos = document.querySelector("#lista-postos"); /*listaPostos é o container que contém os cards*/
     listaPostos.replaceChildren();
 
-    for (const posto of lista) {
-        listaPostos.append(criarCardPosto(posto, postoMaisBarato));
+
+    for (const posto of ordenaLista(lista, combustivel)) {
+        listaPostos.append(criarCardPosto(posto, postoMaisBarato, combustivel));
     }
 }
 
@@ -149,6 +150,20 @@ function renderizarSelectPostos(lista) {
         opcaoPosto.value = posto.id;
         selecao.append(opcaoPosto);
     }
+}
+
+function ordenaLista(lista, combustivel) {
+    const listaCopiada = [...lista];
+    function comparacaoSort(a, b) {
+        const aNotNull = Number.isFinite(a.precos[combustivel]);
+        const bNotNull = Number.isFinite(b.precos[combustivel]);
+
+        if (aNotNull && bNotNull) { return (a.precos[combustivel] - b.precos[combustivel]) }
+        if (!aNotNull && bNotNull) { return (1) }
+        if (aNotNull && !bNotNull) { return -1 }
+        return 0;
+    }
+    return (listaCopiada.sort(comparacaoSort));
 }
 
 /*Convenções:
@@ -176,9 +191,8 @@ function encontrarMaisBarato(lista, combustivel) {
 /*Lógica da seleção do combustível para comparação*/
 const combustivelComparar = document.querySelector("#campo-combustivel-comparar");
 combustivelComparar.addEventListener("change", (evento) => {
-    evento.preventDefault();
     combustivelSelecionado = combustivelComparar.value;
-    renderizarPostos(postos);
+    renderizarPostos(postos, combustivelSelecionado);
 })
 
 /*Lógica do formulario*/
@@ -207,7 +221,7 @@ formAtualizar.addEventListener("submit", (evento) => {
 
     posto.precos[dadosAtualizados.combustivel] = dadosAtualizados.preco;
     posto.atualizadoEm = new Date().toISOString();
-    renderizarPostos(postos);
+    renderizarPostos(postos, combustivelSelecionado);
     formAtualizar.reset();
     mensagemAtualizado(posto, dadosAtualizados);
 
@@ -226,5 +240,5 @@ function mensagemAtualizado(posto, dadosAtualizados) {
 
 
 /*Execução de funções*/
-renderizarPostos(postos);
+renderizarPostos(postos, combustivelSelecionado);
 renderizarSelectPostos(postos);
