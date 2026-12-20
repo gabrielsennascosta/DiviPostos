@@ -36,7 +36,7 @@ let postos = [];
 ];*/
 
 async function carregaPostos() {
-    const postosPerto = document.querySelector("#postos-perto");
+    const postosPerto = document.querySelector("#lista-postos");
     try {
         const textoProcurando = document.createElement("p");
         textoProcurando.textContent = "Carregando postos...";
