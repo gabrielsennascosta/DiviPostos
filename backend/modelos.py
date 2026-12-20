@@ -1,5 +1,8 @@
 from datetime import datetime
-from pydantic import BaseModel
+from typing import Literal
+from pydantic import BaseModel, Field
+
+Combustivel = Literal["gasolina", "alcool", "diesel"]
 
 class Precos(BaseModel):
     gasolina: float | None = None
@@ -14,6 +17,10 @@ class Posto(BaseModel):
     precos: Precos
     atualizadoEm: datetime
 
+class InformePreco(BaseModel):
+    combustivel: Combustivel
+    preco: float = Field(ge=1.5, le=10)
+
 
 if __name__ == "__main__":
     PostoA = Posto.model_validate({"id": 1,
@@ -25,7 +32,7 @@ if __name__ == "__main__":
                 "alcool": 3.5,
                 "diesel": 4.2
             },
-            "atualizadoEm": "2026-12-18T09:30:00"})
+            "atualizadoEm": "2026-12-18T09:30:00Z"})
 
     PostoB = Posto.model_validate({
             "id": 2,
@@ -37,7 +44,7 @@ if __name__ == "__main__":
                 "alcool": 3.2,
                 "diesel": None
             },
-            "atualizadoEm": "2026-12-18T07:30:00"
+            "atualizadoEm": "2026-12-18T07:30:00Z"
         })
 
     print(PostoA.precos)

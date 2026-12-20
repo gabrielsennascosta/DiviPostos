@@ -1,7 +1,11 @@
 from fastapi import FastAPI, HTTPException
-from modelos import Posto
+from modelos import Posto, InformePreco
 from pathlib import Path
+from datetime import datetime, timezone
+
 import json
+
+
 
 
 def carregar_postos():
@@ -41,6 +45,15 @@ def listarPostos() -> list[Posto]:
 @app.get("/postos/{posto_id}")
 def retornarPosto(posto_id: int) -> Posto:
     return buscar_posto_ou_404(posto_id)
+
+@app.post("/postos/{posto_id}/precos")
+def atualizarPreco(posto_id: int, precos: InformePreco) -> Posto:
+    posto = buscar_posto_ou_404(posto_id)
+    setattr(posto.precos, precos.combustivel, precos.preco)
+    posto.atualizadoEm = datetime.now(timezone.utc)
+    
+    return posto
+    
     
 
 @app.get("/livros/{livro_id}")
