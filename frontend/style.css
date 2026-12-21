@@ -154,6 +154,15 @@ button {
         transform: scale(0.98);
     }
 
+    &:disabled {
+        background-color: var(--cor-botao-hover);
+        cursor: default;
+    }
+
+}
+
+.enviando {
+    background-color: var(--cor-botao-hover);
 }
 
 footer {

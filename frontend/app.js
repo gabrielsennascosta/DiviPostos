@@ -237,6 +237,13 @@ function lerFormulario() {
 async function eventoSubmit(evento) {
     evento.preventDefault();
     const dadosAtualizados = lerFormulario();
+
+    /*Botão enviando...*/
+    const botao = document.querySelector("#botao-submit");
+    const textoInicial = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = "Enviando...";
+
     try {
         const resposta = await fetch(`${API_URL}/postos/${dadosAtualizados.id}/precos`, {
             method: "POST",
@@ -266,6 +273,10 @@ async function eventoSubmit(evento) {
     catch (erro) {
         console.error(erro);
         mensagemFalhaAtualizado();
+    }
+    finally {
+        botao.disabled = false;
+        botao.textContent = textoInicial;
     }
 }
 
