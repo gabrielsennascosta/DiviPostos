@@ -1,4 +1,4 @@
-
+const API_URL = "http://127.0.0.1:8000"
 /*  BLOCO 2 dia-2 */
 const FRASES = {
     gasolina: { rotulo: "Preço da gasolina: ", selo: "Gasolina mais barata", msgatual: "Preço da gasolina" },
@@ -41,7 +41,7 @@ async function carregaPostos() {
         const textoProcurando = document.createElement("p");
         textoProcurando.textContent = "Carregando postos...";
         postosPerto.append(textoProcurando);
-        const resposta = await fetch("postos.json");
+        const resposta = await fetch(`${API_URL}/postos`);
         if (!resposta.ok) {
             throw new Error(`Erro HTTP ${resposta.status}`);
         }
@@ -234,24 +234,43 @@ function lerFormulario() {
     return { id: idPostoAtualizado, combustivel: tipoCombustivelAtualizado, preco: precoCombustivelAtualizado };
 }
 
-const formAtualizar = document.querySelector("#form-atualizar");
-formAtualizar.addEventListener("submit", (evento) => {
+async function eventoSubmit(evento) {
     evento.preventDefault();
     const dadosAtualizados = lerFormulario();
-    const posto = postos.find(p => p.id === dadosAtualizados.id);
+    try {
+        const resposta = await fetch(`${API_URL}/postos/${dadosAtualizados.id}/precos`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ combustivel: dadosAtualizados.combustivel, preco: dadosAtualizados.preco }),
+        });
+        if (!resposta.ok) {
+            const erro = await resposta.json(); // o FastAPI explica o erro em erro.detail
+            console.error(resposta.status, erro.detail);
+            throw new Error(`Erro HTTP ${resposta.status}`);
+        }
 
-    if (posto === undefined) {
-        console.error("Posto não encontrado");
-        return;
+        const postoAtualizado = await resposta.json();
+        const indicePosto = postos.findIndex(p => p.id === postoAtualizado.id);
+
+        if (postos[indicePosto] === undefined) {
+            console.error("Posto não encontrado");
+            return;
+        }
+
+        postos[indicePosto] = postoAtualizado;
+
+        renderizarPostos(postos, combustivelSelecionado);
+        formAtualizar.reset();
+        mensagemAtualizado(postoAtualizado, dadosAtualizados);
     }
+    catch (erro) {
+        console.error(erro);
+        mensagemFalhaAtualizado();
+    }
+}
 
-    posto.precos[dadosAtualizados.combustivel] = dadosAtualizados.preco;
-    posto.atualizadoEm = new Date().toISOString();
-    renderizarPostos(postos, combustivelSelecionado);
-    formAtualizar.reset();
-    mensagemAtualizado(posto, dadosAtualizados);
-
-});
+const formAtualizar = document.querySelector("#form-atualizar");
+formAtualizar.addEventListener("submit", eventoSubmit);
 
 function mensagemAtualizado(posto, dadosAtualizados) {
     document.querySelector(".msg-atualizado")?.remove();
@@ -259,6 +278,15 @@ function mensagemAtualizado(posto, dadosAtualizados) {
     msg.classList.add("msg-atualizado");
     const rotulo = FRASES[dadosAtualizados.combustivel].msgatual;
     msg.textContent = `${rotulo} do ${posto.nome} atualizado para ${formatarPreco(posto.precos[dadosAtualizados.combustivel])}`;
+    formAtualizar.append(msg);
+    setTimeout(() => msg.textContent = "", 5000);
+}
+
+function mensagemFalhaAtualizado() {
+    document.querySelector(".msg-atualizado")?.remove();
+    const msg = document.createElement("p");
+    msg.classList.add("msg-atualizado");
+    msg.textContent = "Erro: Atualização não recebida";
     formAtualizar.append(msg);
     setTimeout(() => msg.textContent = "", 5000);
 }

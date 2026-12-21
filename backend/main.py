@@ -2,8 +2,11 @@ from fastapi import FastAPI, HTTPException
 from modelos import Posto, InformePreco
 from pathlib import Path
 from datetime import datetime, timezone
+from fastapi.middleware.cors import CORSMiddleware
+
 
 import json
+
 
 
 
@@ -27,9 +30,17 @@ def buscar_posto_ou_404(id):
 
 
 POSTOS: list[Posto] = carregar_postos()
-print(len(POSTOS))
+
 
 app = FastAPI(title="DiviPostos API")
+
+app.add_middleware(
+ CORSMiddleware,
+ allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
+ allow_methods=["*"],
+ allow_headers=["*"],
+)
+
 @app.get("/")
 def raiz():
     return {"mensagem": "Api funcionando!"}
@@ -54,10 +65,3 @@ def atualizarPreco(posto_id: int, precos: InformePreco) -> Posto:
     
     return posto
     
-    
-
-@app.get("/livros/{livro_id}")
-def obter_livro(livro_id: int, formato: str = "curto"):
-    return {"id": livro_id, "formato": formato}
-
-
