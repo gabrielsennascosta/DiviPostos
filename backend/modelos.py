@@ -15,7 +15,7 @@ class Posto(BaseModel):
     endereco: str
     distanciaKm: float
     precos: Precos
-    atualizadoEm: datetime
+    atualizadoEm: datetime | None = None
 
 class InformePreco(BaseModel):
     combustivel: Combustivel
