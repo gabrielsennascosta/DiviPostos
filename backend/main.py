@@ -1,13 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from modelos import Posto, InformePreco, Precos
-from pathlib import Path
 from datetime import datetime, timezone
 from fastapi.middleware.cors import CORSMiddleware
-from banco import criar_tabelas, get_session, SessionDep
-import json
+from banco import criar_tabelas, SessionDep
 from tabelas import PostoDB, PrecoDB
 from contextlib import asynccontextmanager
-from sqlmodel import Field, Session, SQLModel, create_engine, select
+from sqlmodel import Session, select
 
 
 @asynccontextmanager
@@ -56,7 +54,7 @@ def listar_postos(session: SessionDep) -> list[Posto]:
 def obter_posto(posto_id: int, session: SessionDep) -> Posto:
     
     posto_db = buscar_posto_ou_404(session, posto_id)
-    return montar_posto(session, posto_db,)
+    return montar_posto(session, posto_db)
 
 @app.post("/postos/{posto_id}/precos")
 def atualizar_preco(posto_id: int, informe: InformePreco, session: SessionDep) -> Posto:

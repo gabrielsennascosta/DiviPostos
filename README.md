@@ -11,7 +11,7 @@ O projeto tem duas partes que rodam ao mesmo tempo, cada uma no seu terminal:
 
 ### Pré-requisitos
 
-- Python 3.10 ou mais novo (`python --version`)
+- Python 3.11 ou mais novo (`python --version`)
 - Git
 
 ### 1. Clonar o repositório
