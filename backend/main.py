@@ -17,28 +17,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="DiviPostos API", lifespan=lifespan)
 
 
+def buscar_posto_ou_404(session: Session, posto_id: int) -> PostoDB:
+    posto_db = session.get(PostoDB, posto_id)
+    
+    if posto_db is None:
+        raise HTTPException(status_code=404, detail="Posto não encontrado")
+    return posto_db
 
 
-
-def carregar_postos():
-    PASTA = Path(__file__).parent          # a pasta onde está este .py (backend/)
-    caminho = PASTA / "postos_iniciais.json"
-    listaPostos = []
-
-    with open(caminho, encoding="utf-8") as arquivo:
-        dados = json.load(arquivo)
-        for dictPosto in dados:
-            listaPostos.append(Posto.model_validate(dictPosto))
-        return listaPostos
-
-def buscar_posto_ou_404(id):
-    for posto in POSTOS:
-        if posto.id == id:
-            return posto
-    raise HTTPException(status_code=404, detail="Posto não encontrado")
-
-
-POSTOS: list[Posto] = carregar_postos()
 
 
 app.add_middleware(
@@ -57,28 +43,44 @@ def status():
     return {"status": "ok" }
 
 @app.get("/postos")
-def listarPostos() -> list[Posto]:
-    return POSTOS
-"""
-@app.get("/postos/{posto_id}")
-def retornarPosto(posto_id: int) -> Posto:
-    return buscar_posto_ou_404(posto_id)
-"""
+def listar_postos(session: SessionDep) -> list[Posto]:
+    lista_postos = []
+    consulta_postos_db = select(PostoDB)
+    postos_db = session.exec(consulta_postos_db).all() 
+    for posto_db in postos_db:
+        lista_postos.append(montar_posto(session, posto_db))
+        
+    return lista_postos
+
 @app.get("/postos/{posto_id}")
 def obter_posto(posto_id: int, session: SessionDep) -> Posto:
-    posto_db = session.get(PostoDB, posto_id)
-
-    if posto_db is None:
-        raise HTTPException(status_code=404, detail="Posto não encontrado")
     
+    posto_db = buscar_posto_ou_404(session, posto_id)
     return montar_posto(session, posto_db,)
 
 @app.post("/postos/{posto_id}/precos")
-def atualizarPreco(posto_id: int, precos: InformePreco) -> Posto:
-    posto = buscar_posto_ou_404(posto_id)
-    setattr(posto.precos, precos.combustivel, precos.preco)
-    posto.atualizadoEm = datetime.now(timezone.utc)
-    
+def atualizar_preco(posto_id: int, informe: InformePreco, session: SessionDep) -> Posto:
+    posto_db = buscar_posto_ou_404(session, posto_id)
+    # Retorno dos precos atualizados para o banco de dados
+    consulta_preco_db = select(PrecoDB).where(PrecoDB.posto_id == posto_db.id, PrecoDB.combustivel == informe.combustivel)
+    preco_db = session.exec(consulta_preco_db).one_or_none() 
+    if preco_db is None:
+        preco_db = PrecoDB(
+            posto_id=posto_id,
+            combustivel=informe.combustivel,
+            valor=informe.preco,
+            atualizado_em=datetime.now(timezone.utc)
+        )
+        
+    else:
+        preco_db.valor = informe.preco
+        preco_db.atualizado_em = datetime.now(timezone.utc)
+        
+    session.add(preco_db)
+    session.commit()
+
+    # Retorno do posto atualizado para o front
+    posto = montar_posto(session, posto_db)
     return posto
 
 def montar_posto(session, posto_db):

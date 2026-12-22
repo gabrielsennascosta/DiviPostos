@@ -6,7 +6,7 @@ from fastapi import Depends
 from sqlmodel import Session
 
 PASTA = Path(__file__).parent
-engine = create_engine(f"sqlite:///{PASTA / 'divipostos.db'}", echo=True)
+engine = create_engine(f"sqlite:///{PASTA / 'divipostos.db'}", echo=False)
 
 def criar_tabelas():
     SQLModel.metadata.create_all(engine)

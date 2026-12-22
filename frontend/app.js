@@ -76,7 +76,7 @@ function tempoDesde(dataISO) {
     const totalHoras = Math.floor(diferenca / (1000 * 60 * 60));
     const totalDias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
 
-    if (Number.isNaN(data.getTime())) {
+    if (Number.isNaN(data.getTime()) || dataISO === null) {
         return ('há tempo desconhecido');
     }
     if (totalHoras < 0) {

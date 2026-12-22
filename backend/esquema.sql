@@ -11,7 +11,7 @@ CREATE TABLE preco (
     combustivel TEXT NOT NULL,
     valor REAL NOT NULL,
     atualizado_em TEXT NOT NULL,
-    UNIQUE (id_posto, combustivel)
+    UNIQUE (posto_id, combustivel)
 );
 
 PRAGMA foreign_keys = ON;
